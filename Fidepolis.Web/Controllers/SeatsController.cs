@@ -10,8 +10,14 @@ public sealed class SeatsController(ICinemaService cinema) : Controller
         var s = cinema.FindShowtime(id);
         if (s is null) return NotFound();
         var movie = cinema.FindMovie(s.MovieId)!;
-        return View(new SeatsVm { Showtime = s, Movie = movie, Occupied = cinema.Occupied(id),
-            Selected = cinema.ParseSeats(selected).Where(x => !cinema.Occupied(id).Contains(x)).Take(6).ToList(), Message = message });
+        return View(new SeatsVm
+        {
+            Showtime = s,
+            Movie = movie,
+            Occupied = cinema.Occupied(id),
+            Selected = cinema.CleanSelection(id, selected),
+            Message = message
+        });
     }
     [HttpGet]
     public IActionResult Availability(int id)

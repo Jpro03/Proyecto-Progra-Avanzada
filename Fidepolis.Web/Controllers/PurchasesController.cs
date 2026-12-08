@@ -18,7 +18,10 @@ public sealed class PurchasesController(ICinemaService cinema) : Controller
         var error = cinema.ValidateSelection(vm.ShowtimeId, seats);
         if (error is not null)
             return RedirectToAction("Select", "Seats", new { id = vm.ShowtimeId, message = error });
-        vm.Showtime = s; vm.Movie = cinema.FindMovie(s.MovieId); vm.Seats = seats.ToList(); vm.Total = seats.Count * s.Price;
+        vm.Showtime = s;
+        vm.Movie = cinema.FindMovie(s.MovieId);
+        vm.Seats = seats.ToList();
+        vm.Total = cinema.CalculateTotal(s, seats.Count);
         return View("Checkout", vm);
     }
     [HttpPost, ValidateAntiForgeryToken]
@@ -71,5 +74,5 @@ public sealed class PurchasesController(ICinemaService cinema) : Controller
         return RedirectToAction(nameof(Details), new { code });
     }
     private ReceiptVm ReceiptVm(Fidepolis.Entities.Purchase purchase, Fidepolis.Entities.Showtime s) =>
-        new() { Purchase = purchase, Showtime = s, Movie = cinema.FindMovie(s.MovieId)! };
+        new() { Purchase = purchase, Showtime = s, Movie = cinema.FindMovie(s.MovieId)!, CanCancel = cinema.CanCancel(purchase) };
 }

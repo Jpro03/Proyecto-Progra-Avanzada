@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Fidepolis.Business;
 using Fidepolis.Entities;
 namespace Fidepolis.Web.ViewModels;
 public sealed class CatalogVm
@@ -11,15 +12,14 @@ public sealed class CatalogVm
 public sealed class MovieDetailVm
 {
     public Movie Movie { get; init; } = null!;
-    public IReadOnlyList<ShowtimeInfo> Showtimes { get; init; } = [];
+    public IReadOnlyList<ShowtimeAvailability> Showtimes { get; init; } = [];
 }
-public sealed record ShowtimeInfo(Showtime Showtime, int Available, bool IsOpen);
 public sealed class SeatsVm
 {
     public Movie Movie { get; init; } = null!;
     public Showtime Showtime { get; init; } = null!;
     public IReadOnlySet<string> Occupied { get; init; } = new HashSet<string>();
-    public List<string> Selected { get; init; } = [];
+    public IReadOnlyList<string> Selected { get; init; } = [];
     public string? Message { get; init; }
 }
 public sealed class CheckoutVm
@@ -40,6 +40,7 @@ public sealed class ReceiptVm
     public Purchase Purchase { get; init; } = null!;
     public Movie Movie { get; init; } = null!;
     public Showtime Showtime { get; init; } = null!;
+    public bool CanCancel { get; init; }
 }
 public sealed class SearchPurchaseVm
 {
