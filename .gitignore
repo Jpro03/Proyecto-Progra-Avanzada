@@ -2,7 +2,9 @@
 **/obj/
 .vs/
 .vscode/*.user
-AppData/*.json
+*.db
+*.db-shm
+*.db-wal
 *.user
 *.suo
 .DS_Store

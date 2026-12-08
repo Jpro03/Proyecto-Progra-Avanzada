@@ -8,7 +8,7 @@ public sealed class CinemaService(ICinemaRepository repository) : ICinemaService
     private const int SeatsPerRoom = 40;
     private const int MaxSeatsPerPurchase = 6;
 
-    private readonly object _purchaseLock = new();
+    private static readonly object PurchaseLock = new();
     private static readonly Regex SeatPattern = new("^[A-E][1-8]$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     public IReadOnlyList<Movie> SearchMovies(string? text, string? genre) => repository.GetMovies()
         .Where(m => (string.IsNullOrWhiteSpace(text) || m.Title.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -54,7 +54,7 @@ public sealed class CinemaService(ICinemaRepository repository) : ICinemaService
     }
     public (Purchase?, string?) Buy(int showtimeId, IReadOnlyList<string> seats, string name, string email)
     {
-        lock (_purchaseLock)
+        lock (PurchaseLock)
         {
             var error = ValidateSelection(showtimeId, seats);
             if (error is not null) return (null, error);
@@ -69,15 +69,14 @@ public sealed class CinemaService(ICinemaRepository repository) : ICinemaService
                 BuyerName = name.Trim(), BuyerEmail = email.Trim(), PricePerSeat = showtime.Price,
                 Total = CalculateTotal(showtime, seats.Count), PurchasedAt = DateTime.Now
             };
-            purchases.Add(purchase);
-            repository.SavePurchases(purchases);
+            repository.AddPurchase(purchase);
             return (purchase, null);
         }
     }
     public Purchase? FindPurchase(string? code)
     {
         if (string.IsNullOrWhiteSpace(code)) return null;
-        lock (_purchaseLock) return repository.GetPurchases().FirstOrDefault(p => p.Code.Equals(code.Trim(), StringComparison.OrdinalIgnoreCase));
+        lock (PurchaseLock) return repository.GetPurchases().FirstOrDefault(p => p.Code.Equals(code.Trim(), StringComparison.OrdinalIgnoreCase));
     }
     // Solo se puede cancelar una compra activa cuya funcion no ha comenzado
     public bool CanCancel(Purchase purchase)
@@ -89,13 +88,13 @@ public sealed class CinemaService(ICinemaRepository repository) : ICinemaService
     public bool Cancel(string? code)
     {
         if (string.IsNullOrWhiteSpace(code)) return false;
-        lock (_purchaseLock)
+        lock (PurchaseLock)
         {
             var purchases = repository.GetPurchases().ToList();
             var purchase = purchases.FirstOrDefault(p => p.Code.Equals(code.Trim(), StringComparison.OrdinalIgnoreCase));
             if (purchase is null || !CanCancel(purchase)) return false;
             purchase.IsCanceled = true;
-            repository.SavePurchases(purchases);
+            repository.UpdatePurchase(purchase);
             return true;
         }
     }

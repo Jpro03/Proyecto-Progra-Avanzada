@@ -23,14 +23,16 @@ Solución `Fidepolis.sln` con patrón MVC y arquitectura en capas, compuesta por
 |---|---|---|---|
 | `Fidepolis.Web` | ASP.NET Core MVC | Presentación | Controladores, vistas, ViewModels y archivos estáticos |
 | `Fidepolis.Business` | Biblioteca de clases | Lógica de negocio | Servicios con las reglas del cine |
-| `Fidepolis.Data` | Biblioteca de clases | Datos | Repositorios de acceso a datos |
+| `Fidepolis.Data` | Biblioteca de clases | Datos | `DbContext` de Entity Framework, migraciones y repositorio (base de datos SQLite) |
 | `Fidepolis.Entities` | Biblioteca de clases | Entidades | Clases del dominio compartidas por todas las capas |
 
 Referencias: `Web → Business → Data → Entities`. Los controladores solo se comunican con la capa de negocio.
 
 ### b. Librerías y paquetes NuGet
 
-- `Microsoft.NET.Sdk.Web` (ASP.NET Core MVC, incluido en .NET 8)
+- `Microsoft.EntityFrameworkCore.Sqlite` 8.0.34: acceso a la base de datos SQLite con Entity Framework Core
+- `Microsoft.EntityFrameworkCore.Design` 8.0.34: herramientas para crear las migraciones
+- Herramienta `dotnet-ef` 8.0.34 (en `dotnet-tools.json`)
 
 ### c. Principios SOLID y patrones de diseño
 
