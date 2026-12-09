@@ -1,0 +1,17 @@
+[
+  {
+    "Code": "FID-B1E02D9EF6",
+    "ShowtimeId": 12,
+    "Seats": [
+      "E4",
+      "E5",
+      "E6"
+    ],
+    "BuyerName": "Valery",
+    "BuyerEmail": "valery@gmail",
+    "PricePerSeat": 3200,
+    "Total": 9600,
+    "PurchasedAt": "2026-11-04T17:02:29.8750563-06:00",
+    "IsCanceled": false
+  }
+]

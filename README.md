@@ -1,13 +1,14 @@
-# Fidepolis – Proyecto Final SC-701 Programación Avanzada
+# Fidepolis – Proyecto Final 
+# Programación Avanzada - SC-701 
 
-Aplicación web del cine Fidepolis para consultar la cartelera y realizar compras simuladas de entradas. Desarrollada en ASP.NET Core MVC (.NET 8).
+Aplicación web para el cine Fidepolis que permite consultar películas, revisar funciones disponibles, seleccionar asientos y realizar compras simuladas de entradas. 
+Desarrollada en ASP.NET Core MVC y .NET 8.
 
 ## 1. Integrantes del grupo
 
-- 
-- 
-- 
-- 
+- Valery Jeanneth Chaves Agüero
+- Josue Barquero Briceño
+- Mark Andres Sandoval Campos
 
 ## 2. Repositorio
 
@@ -17,7 +18,7 @@ https://github.com/Jpro03/Proyecto-Progra-Avanzada
 
 ### a. Arquitectura
 
-Solución `Fidepolis.sln` con patrón MVC y arquitectura en capas, compuesta por 4 proyectos:
+El proyecto utiliza el patrón MVC y una arquitectura organizada en cuatro proyectos:
 
 | Proyecto | Tipo | Capa | Contenido |
 |---|---|---|---|
@@ -26,28 +27,39 @@ Solución `Fidepolis.sln` con patrón MVC y arquitectura en capas, compuesta por
 | `Fidepolis.Data` | Biblioteca de clases | Datos | `DbContext` de Entity Framework, migraciones y repositorio (base de datos SQLite) |
 | `Fidepolis.Entities` | Biblioteca de clases | Entidades | Clases del dominio compartidas por todas las capas |
 
-Referencias: `Web → Business → Data → Entities`. Los controladores solo se comunican con la capa de negocio.
+Los controladores reciben las solicitudes del usuario y utilizan los servicios de la capa de negocio. Esta capa se comunica con el repositorio para acceder a los datos.
+
+La aplicación utiliza SQLite para almacenar películas, funciones y compras.
 
 ### b. Librerías y paquetes NuGet
 
-- `Microsoft.EntityFrameworkCore.Sqlite` 8.0.34: acceso a la base de datos SQLite con Entity Framework Core
-- `Microsoft.EntityFrameworkCore.Design` 8.0.34: herramientas para crear las migraciones
-- Herramienta `dotnet-ef` 8.0.34 (en `dotnet-tools.json`)
+- `Microsoft.EntityFrameworkCore.Sqlite` 8.0.34: conexión y operaciones con la base de datos SQLite.
+- `Microsoft.EntityFrameworkCore.Design` 8.0.34: soporte para trabajar con migraciones de Entity Framework Core.
+- `dotnet-ef` 8.0.34: herramienta utilizada para administrar las migraciones.
 
 ### c. Principios SOLID y patrones de diseño
 
 **Principios SOLID**
-- **Responsabilidad única (SRP):** cada capa y cada clase tiene una sola responsabilidad (presentar, aplicar reglas o acceder a datos).
-- **Inversión de dependencias (DIP):** los controladores dependen de `ICinemaService` y el servicio depende de `ICinemaRepository`, no de implementaciones concretas.
 
-**Patrones de diseño**
-- **MVC:** separación entre modelos, vistas y controladores en la capa de presentación.
-- **Repository:** el acceso a datos se encapsula detrás de `ICinemaRepository`.
-- **Inyección de dependencias:** las implementaciones se registran en `Program.cs` y se inyectan por constructor.
-- **ViewModel:** cada vista recibe un modelo con solo los datos que necesita.
+- Responsabilidad única (SRP): las clases y capas tienen responsabilidades diferenciadas, como presentación, lógica de negocio y acceso a datos.
+- Inversión de dependencias (DIP): se utilizan interfaces como ICinemaService e ICinemaRepository para trabajar con abstracciones en lugar de depender directamente de implementaciones concretas.
 
-## Ejecución
+**Patrones y mecanismos utilizados**
+
+- MVC: separación de modelos, vistas y controladores.
+- Repository: encapsula el acceso a los datos mediante ICinemaRepository.
+- Inyección de dependencias: permite registrar e inyectar los servicios y repositorios.
+- ViewModel: permite enviar a cada vista los datos que necesita presentar.
+
+## 4. Ejecución del proyecto
+
+Requisitos:
+- .NET 8 SDK.
+
+Desde la terminal, ejecutar:
 
 ```bash
 dotnet run --project Fidepolis.Web
 ```
+
+La aplicación se ejecuta localmente y permite realizar compras simuladas de entradas. No se realizan cobros bancarios reales.

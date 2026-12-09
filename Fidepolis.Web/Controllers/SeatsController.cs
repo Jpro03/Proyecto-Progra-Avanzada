@@ -22,8 +22,16 @@ public sealed class SeatsController(ICinemaService cinema) : Controller
     [HttpGet]
     public IActionResult Availability(int id)
     {
-        if (cinema.FindShowtime(id) is null) return NotFound();
-        return Json(new { occupied = cinema.Occupied(id).ToArray(), open = cinema.IsOpen(cinema.FindShowtime(id)!) });
+        var showtime = cinema.FindShowtime(id);
+
+        if (showtime is null)
+        return NotFound();
+
+        return Json(new
+        {
+            occupied = cinema.Occupied(id).ToArray(),
+            open = cinema.IsOpen(showtime)
+        });
     }
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Continue(int showtimeId, string seatCodes)

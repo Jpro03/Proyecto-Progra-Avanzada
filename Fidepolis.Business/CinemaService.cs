@@ -31,13 +31,16 @@ public sealed class CinemaService(ICinemaRepository repository) : ICinemaService
 
     // Quita de la seleccion los asientos que ya estan ocupados y respeta el maximo por compra
     public IReadOnlyList<string> CleanSelection(int showtimeId, string? selected)
-    {
-        var occupied = Occupied(showtimeId);
-        return ParseSeats(selected)
-            .Where(seat => !occupied.Contains(seat))
-            .Take(MaxSeatsPerPurchase)
-            .ToList();
-    }
+{
+    var occupied = Occupied(showtimeId);
+
+    return ParseSeats(selected)
+        .Where(seat => SeatPattern.IsMatch(seat))
+        .Distinct(StringComparer.Ordinal)
+        .Where(seat => !occupied.Contains(seat))
+        .Take(MaxSeatsPerPurchase)
+        .ToList();
+}
 
     public decimal CalculateTotal(Showtime showtime, int seatCount) => showtime.Price * seatCount;
 
@@ -47,9 +50,14 @@ public sealed class CinemaService(ICinemaRepository repository) : ICinemaService
         if (showtime is null) return "La función no existe.";
         if (!IsOpen(showtime)) return "La función ya comenzó.";
         if (seats.Count < 1 || seats.Count > MaxSeatsPerPurchase) return $"Seleccioná entre 1 y {MaxSeatsPerPurchase} asientos.";
-        if (seats.Any(s => !SeatPattern.IsMatch(s)) || seats.Distinct(StringComparer.Ordinal).Count() != seats.Count)
+        if (seats.Any(seat => !SeatPattern.IsMatch(seat)) ||
+        seats.Distinct(StringComparer.Ordinal).Count() != seats.Count)
+        {
             return "La selección de asientos no es válida.";
-        if (seats.Any(s => Occupied(showtimeId).Contains(s))) return "Uno o más asientos ya están ocupados. Volvé a seleccionar.";
+        }
+        var occupied = Occupied(showtimeId);
+        if (seats.Any(seat => occupied.Contains(seat)))
+            return "Uno o más asientos ya están ocupados. Volvé a seleccionar.";
         return null;
     }
     public (Purchase?, string?) Buy(int showtimeId, IReadOnlyList<string> seats, string name, string email)
